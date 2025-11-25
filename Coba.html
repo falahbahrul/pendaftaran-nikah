@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Formulir Pernikahan</title>
+
+  <style>
+    :root{
+      --green-dark: #164E31; 
+      --green-light: #7ED08B; 
+      --white: #ffffff;
+      --card-radius: 12px;
+      --max-width: 720px;
+    }
+    html, body {
+      margin: 0;
+      font-family: system-ui;
+      background: var(--green-dark);
+    }
+    .container{
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+    }
+    .card{
+      background: rgba(255,255,255,0.05);
+      width:100%;
+      max-width:var(--max-width);
+      border-radius:var(--card-radius);
+      padding:20px;
+      box-shadow:0 6px 24px rgba(0,0,0,0.35);
+    }
+    .skin{
+      background:var(--green-light);
+      padding:14px;
+      border-radius:10px;
+    }
+    h1{margin:0 0 10px 0; font-size:20px; color:var(--green-dark);}
+    p.lead{margin:0 0 14px 0; font-size:14px;}
+
+    form{display:flex; flex-direction:column; gap:12px;}
+    .row{display:flex; gap:12px;}
+    .col{flex:1;}
+
+    input, select {
+      width:100%;
+      padding:10px 12px;
+      border-radius:8px;
+      border:1px solid rgba(0,0,0,0.1);
+      background:var(--white);
+      font-size:14px;
+      box-sizing:border-box;
+    }
+    input[readonly]{
+      background:#f3f3f3;
+    }
+
+    .btn{
+      padding:12px;
+      border:0;
+      border-radius:10px;
+      background:var(--green-dark);
+      color:white;
+      font-weight:bold;
+      cursor:pointer;
+      font-size:16px;
+    }
+
+    .form-box{
+      background:var(--white);
+      padding:14px;
+      border-radius:10px;
+    }
+
+    @media (max-width:480px){
+      .row{flex-direction:column}
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <div class="card">
+
+      <div class="skin">
+        <h1>Formulir Pencatatan Pernikahan</h1>
+        <p class="lead">Silakan isi data pernikahan dengan lengkap.</p>
+      </div>
+
+      <div style="height:12px"></div>
+
+      <div class="form-box">
+        <form id="weddingForm">
+
+          <div class="row">
+            <div class="col">
+              <label>Tanggal Pernikahan</label>
+              <input type="date" id="tanggal" name="tanggal" required>
+            </div>
+            <div class="col">
+              <label>Hari</label>
+              <input type="text" id="hari" name="hari" readonly placeholder="Otomatis terisi">
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col">
+              <label>Jam</label>
+              <input type="time" id="jam" name="jam">
+            </div>
+            <div class="col">
+              <label>Contact Person</label>
+              <input type="tel" id="contact" name="contact" placeholder="08xxx">
+            </div>
+          </div>
+
+          <label>Nama Calon Suami</label>
+          <input type="text" id="nama_suami" name="nama_suami">
+
+          <label>Nama Calon Istri</label>
+          <input type="text" id="nama_istri" name="nama_istri">
+
+          <label>Nama Wali</label>
+          <input type="text" id="nama_wali" name="nama_wali">
+
+          <label>Desa</label>
+          <input type="text" id="desa" name="desa">
+
+          <label>Akad di</label>
+          <input type="text" id="akad" name="akad">
+
+          <label>Penghulu</label>
+          <input type="text" id="penghulu" name="penghulu">
+
+          <button type="submit" class="btn">Kirim</button>
+          <p id="status"></p>
+
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 🟢 Masukkan URL Web App Apps Script Anda di sini
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbynZ8VFIP9vJJoO_HXFacTJr87KJpWDJ5xVZyn1Gr6qtFFhmxa-1Q01kIoQEHfUt0MAgg/exec";
+
+    const tanggalInput = document.getElementById("tanggal");
+    const hariInput = document.getElementById("hari");
+    const form = document.getElementById("weddingForm");
+    const statusBox = document.getElementById("status");
+
+    // Otomatis isi nama hari
+    tanggalInput.addEventListener("change", () => {
+      const dt = new Date(tanggalInput.value + "T00:00:00");
+      const hari = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"][dt.getDay()];
+      hariInput.value = hari;
+    });
+
+    // Kirim data ke Google Apps Script
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      statusBox.textContent = "Mengirim...";
+
+      const data = {
+        tanggal: tanggalInput.value,
+        hari: hariInput.value,
+        jam: document.getElementById("jam").value,
+        nama_suami: document.getElementById("nama_suami").value,
+        nama_istri: document.getElementById("nama_istri").value,
+        nama_wali: document.getElementById("nama_wali").value,
+        desa: document.getElementById("desa").value,
+        akad: document.getElementById("akad").value,
+        penghulu: document.getElementById("penghulu").value,
+        contact: document.getElementById("contact").value
+      };
+
+      try {
+        const res = await fetch(SCRIPT_URL, {
+          method: "POST",
+          body: JSON.stringify(data),
+          headers: {"Content-Type": "application/json"}
+        });
+
+        const json = await res.json();
+
+        if (json.status === "success") {
+          statusBox.textContent = "Data berhasil disimpan.";
+          form.reset();
+          hariInput.value = "";
+        } else {
+          statusBox.textContent = "Gagal menyimpan data.";
+        }
+      } catch (err) {
+        statusBox.textContent = "Error: " + err.message;
+      }
+    });
+  </script>
+
+</body>
+</html>
